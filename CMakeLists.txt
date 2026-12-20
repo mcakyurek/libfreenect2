@@ -382,8 +382,11 @@ IF(APPLE AND ENABLE_METAL)
 
   # Mark the .mm file for Objective-C++ compilation (CMake handles this via the
   # extension, but the explicit property guards against edge cases).
+  # -fobjc-arc: the implementation relies on ARC ownership (its destructor
+  # releases Metal objects by assigning nil). Without ARC every buffer, queue,
+  # pipeline state and library leaks each time a pipeline is destroyed.
   SET_SOURCE_FILES_PROPERTIES(src/metal_depth_packet_processor.mm
-    PROPERTIES COMPILE_FLAGS "-x objective-c++"
+    PROPERTIES COMPILE_FLAGS "-x objective-c++ -fobjc-arc"
   )
 
   # Install the compiled metallib alongside the dylib.
